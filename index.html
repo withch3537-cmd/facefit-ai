@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FaceFit AI — 안면근육 맞춤 컨설팅</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-dark: #085041;
+      --green-mid: #0F6E56;
+      --green: #1D9E75;
+      --green-light: #5DCAA5;
+      --green-pale: #E1F5EE;
+      --amber-pale: #FAEEDA;
+      --amber-dark: #633806;
+      --red-pale: #FCEBEB;
+      --red-dark: #791F1F;
+      --gray-50: #F8F7F4;
+      --gray-100: #EEECE6;
+      --gray-200: #D3D1C7;
+      --gray-400: #888780;
+      --gray-700: #444441;
+      --gray-900: #1C1C1A;
+      --text: #1C1C1A;
+      --text-muted: #6B6A66;
+      --text-hint: #9E9D99;
+      --border: rgba(0,0,0,0.09);
+      --border-mid: rgba(0,0,0,0.16);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 2px 16px rgba(0,0,0,0.07);
+      --shadow-lg: 0 8px 40px rgba(0,0,0,0.12);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: var(--gray-50);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HERO HEADER ── */
+    .hero {
+      background: var(--gray-900);
+      color: white;
+      padding: 2.5rem 1.5rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 60% 0%, rgba(29,158,117,0.35) 0%, transparent 65%),
+                  radial-gradient(ellipse at 10% 100%, rgba(29,158,117,0.2) 0%, transparent 55%);
+      pointer-events: none;
+    }
+    .hero-inner { position: relative; max-width: 640px; margin: 0 auto; }
+    .logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 6vw, 2.8rem);
+      letter-spacing: -1px;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+    .logo em { font-style: italic; color: var(--green-light); }
+    .hero-sub {
+      font-size: 13px;
+      color: rgba(255,255,255,0.55);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+    .hero-badges { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .hero-badge {
+      font-size: 11px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 0.5px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.7);
+      background: rgba(255,255,255,0.06);
+    }
+
+    /* ── MAIN LAYOUT ── */
+    .container { max-width: 640px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+    /* ── API KEY SETUP ── */
+    .api-setup {
+      background: white;
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .setup-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+    .setup-icon {
+      width: 36px; height: 36px; border-radius: var(--radius-sm);
+      background: var(--green-pale); display: flex; align-items: center; justify-content: center;
+    }
+    .setup-icon svg { width: 18px; height: 18px; stroke: var(--green); fill: none; }
+    .setup-title { font-size: 14px; font-weight: 500; color: var(--text); }
+    .setup-desc { font-size: 12px; color: var(--text-hint); }
+    .key-row { display: flex; gap: 8px; }
+    .key-input {
+      flex: 1; height: 40px; border: 0.5px solid var(--border-mid);
+      border-radius: var(--radius-sm); padding: 0 12px;
+      font-family: 'Noto Sans KR', sans-serif; font-size: 13px;
+      background: var(--gray-50); color: var(--text);
+      outline: none; transition: border-color 0.2s;
+    }
+    .key-input:focus { border-color: var(--green); }
+    .key-btn {
+      height: 40px; padding: 0 16px; background: var(--gray-900); color: white;
+      border: none; border-radius: var(--radius-sm); font-family: 'Noto Sans KR', sans-serif;
+      font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
+      transition: background 0.2s;
+    }
+    .key-btn:hover { background: var(--gray-700); }
+    .key-saved { display: none; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--green); }
+    .key-saved svg { width: 14px; height: 14px; stroke: var(--green); fill: none; }
+
+    /* ── UPLOAD ZONE ── */
+    .upload-card {
+      background: white; border: 0.5px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+      margin-bottom: 1rem;
+    }
+    .upload-zone {
+      border: 2px dashed var(--border-mid); border-radius: 10px;
+      margin: 1.25rem; padding: 2.5rem 1rem;
+      text-align: center; cursor: pointer; transition: all 0.25s;
+      background: var(--gray-50);
+    }
+    .upload-zone:hover { border-color: var(--green); background: var(--green-pale); }
+    .upload-zone.dragging { border-color: var(--green); background: var(--green-pale); transform: scale(1.01); }
+    .upload-zone.has-image { border-style: solid; border-color: var(--green); padding: 0; margin: 1.25rem; }
+    .upload-icon-wrap {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: white; border: 0.5px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1rem;
+    }
+    .upload-icon-wrap svg { width: 24px; height: 24px; stroke: var(--text-muted); fill: none; }
+    .upload-title { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+    .upload-hint { font-size: 12px; color: var(--text-hint); }
+    #fileInput { display: none; }
+    #previewImg {
+      width: 100%; max-height: 400px; object-fit: cover;
+      border-radius: 10px; display: none;
+    }
+    .upload-actions { padding: 0 1.25rem 1.25rem; display: flex; gap: 8px; }
+    .btn-primary {
+      flex: 1; height: 48px; background: var(--green); color: white;
+      border: none; border-radius: var(--radius-sm);
+      font-family: 'Noto Sans KR', sans-serif; font-size: 15px; font-weight: 500;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      gap: 8px; transition: background 0.2s;
+    }
+    .btn-primary:hover { background: var(--green-mid); }
+    .btn-primary:disabled { background: var(--gray-200); color: var(--text-hint); cursor: not-allowed; }
+    .btn-primary svg { width: 18px; height: 18px; stroke: white; fill: none; }
+    .btn-ghost {
+      height: 48px; padding: 0 16px; background: transparent;
+      color: var(--text-muted); border: 0.5px solid var(--border-mid);
+      border-radius: var(--radius-sm); font-family: 'Noto Sans KR', sans-serif;
+      font-size: 14px; cursor: pointer; transition: background 0.2s;
+    }
+    .btn-ghost:hover { background: var(--gray-50); }
+
+    /* ── LOADING ── */
+    .loading-card {
+      display: none; background: white; border: 0.5px solid var(--border);
+      border-radius: var(--radius); padding: 2rem; text-align: center;
+      box-shadow: var(--shadow); margin-bottom: 1rem;
+    }
+    .spinner {
+      width: 40px; height: 40px; border: 2.5px solid var(--green-pale);
+      border-top-color: var(--green); border-radius: 50%;
+      animation: spin 0.8s linear infinite; margin: 0 auto 1rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-steps { display: flex; flex-direction: column; gap: 8px; margin-top: 1rem; }
+    .loading-step {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 13px; color: var(--text-hint); transition: color 0.3s;
+    }
+    .loading-step.active { color: var(--text-muted); }
+    .loading-step.done { color: var(--green); }
+    .step-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--border-mid); flex-shrink: 0; transition: background 0.3s;
+    }
+    .loading-step.active .step-dot { background: var(--green); animation: pulse 1s infinite; }
+    .loading-step.done .step-dot { background: var(--green); }
+    @keyframes pulse { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+    /* ── ERROR ── */
+    .error-card {
+      display: none; background: var(--red-pale); border: 0.5px solid rgba(162,45,45,0.2);
+      border-radius: var(--radius); padding: 1rem 1.25rem;
+      font-size: 13px; color: var(--red-dark); line-height: 1.6; margin-bottom: 1rem;
+    }
+
+    /* ── RESULTS ── */
+    .result-section { display: none; }
+    .result-card {
+      background: white; border: 0.5px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      overflow: hidden; margin-bottom: 1rem;
+    }
+    .card-header {
+      padding: 1rem 1.25rem; border-bottom: 0.5px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .card-header-icon {
+      width: 32px; height: 32px; border-radius: var(--radius-sm);
+      background: var(--green-pale); display: flex; align-items: center; justify-content: center;
+    }
+    .card-header-icon svg { width: 16px; height: 16px; stroke: var(--green); fill: none; }
+    .card-header-title { font-size: 14px; font-weight: 500; }
+    .card-body { padding: 1.25rem; }
+
+    .summary-text { font-size: 14px; color: var(--text-muted); line-height: 1.8; }
+
+    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .metric-item {
+      background: var(--gray-50); border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+    .metric-name { font-size: 11px; color: var(--text-hint); margin-bottom: 6px; }
+    .metric-status { font-size: 16px; font-weight: 500; margin-bottom: 8px; }
+    .metric-bar { height: 4px; background: var(--gray-100); border-radius: 2px; }
+    .metric-fill { height: 100%; border-radius: 2px; transition: width 1s cubic-bezier(.4,0,.2,1); }
+
+    .exercise-list { display: flex; flex-direction: column; gap: 12px; }
+    .exercise-item { border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; }
+    .ex-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+    .ex-icon {
+      width: 44px; height: 44px; border-radius: var(--radius-sm);
+      background: var(--green-pale); display: flex; align-items: center;
+      justify-content: center; font-size: 20px; flex-shrink: 0;
+    }
+    .ex-name { font-size: 15px; font-weight: 500; margin-bottom: 2px; }
+    .ex-target { font-size: 12px; color: var(--green-mid); }
+    .ex-desc { font-size: 13px; color: var(--text-muted); line-height: 1.7; margin-bottom: 10px; }
+    .ex-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag {
+      font-size: 11px; font-weight: 500; padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .tag-green { background: var(--green-pale); color: var(--green-dark); }
+    .tag-gray { background: var(--gray-100); color: var(--gray-700); }
+    .tag-amber { background: var(--amber-pale); color: var(--amber-dark); }
+
+    .massage-wrap { background: var(--green-pale); border-radius: var(--radius); padding: 1.25rem; }
+    .massage-step { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .massage-step:last-child { margin-bottom: 0; }
+    .step-num {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: var(--green); color: white;
+      font-size: 12px; font-weight: 500; display: flex;
+      align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+    }
+    .step-text { font-size: 13px; color: var(--green-dark); line-height: 1.7; }
+
+    .caution-wrap {
+      background: var(--amber-pale); border-radius: var(--radius-sm);
+      padding: 1rem; display: flex; gap: 10px; align-items: flex-start;
+    }
+    .caution-ico { font-size: 15px; flex-shrink: 0; }
+    .caution-text { font-size: 12px; color: var(--amber-dark); line-height: 1.7; }
+
+    .schedule-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .day-pill {
+      aspect-ratio: 1; border-radius: 50%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 500;
+    }
+    .day-pill.on { background: var(--green); color: white; }
+    .day-pill.off { background: var(--gray-100); color: var(--text-hint); }
+    .day-label { font-size: 9px; margin-top: 2px; }
+
+    .reset-row { display: flex; gap: 8px; margin-top: 1rem; }
+    .btn-outline {
+      flex: 1; height: 44px; background: transparent;
+      color: var(--text-muted); border: 0.5px solid var(--border-mid);
+      border-radius: var(--radius-sm); font-family: 'Noto Sans KR', sans-serif;
+      font-size: 14px; cursor: pointer; transition: background 0.2s;
+    }
+    .btn-outline:hover { background: var(--gray-50); }
+
+    .footer {
+      text-align: center; margin-top: 3rem;
+      font-size: 11px; color: var(--text-hint); line-height: 1.8;
+    }
+
+    @media (max-width: 480px) {
+      .metrics-grid { grid-template-columns: 1fr; }
+      .hero { padding: 2rem 1rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="logo">Face<em>Fit</em> AI</div>
+    <div class="hero-sub">안면근육 맞춤 컨설팅</div>
+    <div class="hero-badges">
+      <span class="hero-badge">Claude AI 분석</span>
+      <span class="hero-badge">맞춤 운동 추천</span>
+      <span class="hero-badge">마사지 루틴</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- API KEY -->
+  <div class="api-setup" id="apiSetup">
+    <div class="setup-header">
+      <div class="setup-icon">
+        <svg viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/></svg>
+      </div>
+      <div>
+        <div class="setup-title">Anthropic API 키 설정</div>
+        <div class="setup-desc">분석을 위해 Claude API 키가 필요합니다</div>
+      </div>
+    </div>
+    <div class="key-row">
+      <input class="key-input" type="password" id="apiKeyInput" placeholder="sk-ant-api03-..." />
+      <button class="key-btn" onclick="saveKey()">저장</button>
+    </div>
+    <div class="key-saved" id="keySaved">
+      <svg viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>
+      API 키가 저장되었습니다
+    </div>
+    <div style="margin-top: 10px; font-size: 11px; color: var(--text-hint); line-height: 1.7;">
+      🔒 키는 이 브라우저에만 저장되며 서버로 전송되지 않습니다. <a href="https://console.anthropic.com" target="_blank" style="color: var(--green);">Anthropic Console</a>에서 발급받을 수 있습니다.
+    </div>
+  </div>
+
+  <!-- UPLOAD -->
+  <div class="upload-card">
+    <div
+      class="upload-zone"
+      id="uploadZone"
+      onclick="document.getElementById('fileInput').click()"
+      ondragover="onDragOver(event)"
+      ondragleave="onDragLeave(event)"
+      ondrop="onDrop(event)"
+    >
+      <div id="uploadPlaceholder">
+        <div class="upload-icon-wrap">
+          <svg viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"/></svg>
+        </div>
+        <div class="upload-title">사진을 여기에 드래그하거나 클릭하세요</div>
+        <div class="upload-hint">정면 얼굴 사진 권장 · JPG, PNG, WEBP · 최대 10MB</div>
+      </div>
+      <img id="previewImg" alt="업로드된 얼굴 사진" />
+    </div>
+    <input type="file" id="fileInput" accept="image/*" />
+    <div class="upload-actions">
+      <button class="btn-primary" id="analyzeBtn" disabled onclick="analyzeImage()">
+        <svg viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
+        AI 분석 시작
+      </button>
+      <button class="btn-ghost" id="resetBtn" onclick="resetApp()" style="display:none;">초기화</button>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-card" id="loadingCard">
+    <div class="spinner"></div>
+    <div style="font-size: 15px; font-weight: 500; margin-bottom: 4px;">분석 중입니다...</div>
+    <div style="font-size: 13px; color: var(--text-hint);">잠시만 기다려 주세요</div>
+    <div class="loading-steps" id="loadingSteps">
+      <div class="loading-step" id="step0"><div class="step-dot"></div>얼굴 구조 분석</div>
+      <div class="loading-step" id="step1"><div class="step-dot"></div>근육 긴장도 평가</div>
+      <div class="loading-step" id="step2"><div class="step-dot"></div>맞춤 운동 프로그램 생성</div>
+      <div class="loading-step" id="step3"><div class="step-dot"></div>마사지 루틴 최적화</div>
+    </div>
+  </div>
+
+  <!-- ERROR -->
+  <div class="error-card" id="errorCard"></div>
+
+  <!-- RESULTS -->
+  <div class="result-section" id="resultSection"></div>
+
+  <div class="footer">
+    FaceFit AI · Claude Sonnet 4 기반<br>
+    본 앱은 의료 목적이 아닌 참고용입니다. 개인차가 있을 수 있습니다.
+  </div>
+</div>
+
+<script>
+  let apiKey = localStorage.getItem('ff_api_key') || '';
+  let imageBase64 = null;
+  let imageMime = 'image/jpeg';
+
+  if (apiKey) {
+    document.getElementById('apiKeyInput').value = apiKey;
+    document.getElementById('keySaved').style.display = 'flex';
+  }
+
+  function saveKey() {
+    const val = document.getElementById('apiKeyInput').value.trim();
+    if (!val.startsWith('sk-')) { alert('올바른 API 키를 입력해주세요 (sk-ant-... 형식)'); return; }
+    apiKey = val;
+    localStorage.setItem('ff_api_key', val);
+    document.getElementById('keySaved').style.display = 'flex';
+  }
+
+  function loadImage(file) {
+    if (!file || !file.type.startsWith('image/')) { alert('이미지 파일만 업로드 가능합니다.'); return; }
+    if (file.size > 10 * 1024 * 1024) { alert('파일 크기는 10MB 이하여야 합니다.'); return; }
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const dataUrl = ev.target.result;
+      imageBase64 = dataUrl.split(',')[1];
+      imageMime = file.type || 'image/jpeg';
+      const img = document.getElementById('previewImg');
+      img.src = dataUrl;
+      img.style.display = 'block';
+      document.getElementById('uploadPlaceholder').style.display = 'none';
+      document.getElementById('uploadZone').classList.add('has-image');
+      document.getElementById('analyzeBtn').disabled = false;
+      document.getElementById('resetBtn').style.display = 'block';
+      document.getElementById('resultSection').style.display = 'none';
+      document.getElementById('errorCard').style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  document.getElementById('fileInput').addEventListener('change', e => loadImage(e.target.files[0]));
+  function onDragOver(e) { e.preventDefault(); document.getElementById('uploadZone').classList.add('dragging'); }
+  function onDragLeave() { document.getElementById('uploadZone').classList.remove('dragging'); }
+  function onDrop(e) { e.preventDefault(); onDragLeave(); loadImage(e.dataTransfer.files[0]); }
+
+  let stepTimer;
+  function startSteps() {
+    let i = 0;
+    const steps = document.querySelectorAll('.loading-step');
+    steps.forEach(s => { s.className = 'loading-step'; });
+    steps[0].classList.add('active');
+    stepTimer = setInterval(() => {
+      steps[i].classList.remove('active'); steps[i].classList.add('done');
+      i++;
+      if (i < steps.length) steps[i].classList.add('active');
+      else clearInterval(stepTimer);
+    }, 1800);
+  }
+
+  async function analyzeImage() {
+    if (!imageBase64) return;
+    if (!apiKey) { alert('API 키를 먼저 입력해주세요.'); return; }
+
+    document.getElementById('analyzeBtn').disabled = true;
+    document.getElementById('loadingCard').style.display = 'block';
+    document.getElementById('resultSection').style.display = 'none';
+    document.getElementById('errorCard').style.display = 'none';
+    startSteps();
+
+    const systemPrompt = `당신은 안면 근육 전문 컨설턴트입니다. 첨부된 얼굴 사진을 분석하여 맞춤형 안면 근육 운동과 마사지 루틴을 제공합니다.
+반드시 다음 JSON 형식으로만 응답하세요 (마크다운 없이 순수 JSON):
+{
+  "summary": "전반적인 얼굴 분석 요약 (2-3문장, 관찰된 특징 중심으로)",
+  "metrics": [
+    {"label": "이마/미간 근육", "score": 75, "status": "보통"},
+    {"label": "눈 주변 근육", "score": 60, "status": "주의"},
+    {"label": "광대/볼 근육", "score": 80, "status": "양호"},
+    {"label": "턱/입 주변", "score": 55, "status": "주의"}
+  ],
+  "exercises": [
+    {
+      "icon": "👁️",
+      "title": "운동 이름",
+      "target": "타겟 근육명",
+      "description": "구체적인 운동 방법 2-3문장",
+      "duration": "1회 시간 (예: 30초)",
+      "frequency": "권장 횟수 (예: 하루 3회)",
+      "difficulty": "쉬움|보통|어려움"
+    }
+  ],
+  "massages": ["마사지 단계 1", "마사지 단계 2", "마사지 단계 3", "마사지 단계 4"],
+  "weekly_schedule": [true, false, true, false, true, false, true],
+  "caution": "주의사항 1-2문장"
+}
+exercises는 3-4개 포함. 사진의 실제 특징을 반영한 구체적 추천 필수.`;
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1800,
+          system: systemPrompt,
+          messages: [{
+            role: 'user',
+            content: [
+              { type: 'image', source: { type: 'base64', media_type: imageMime, data: imageBase64 } },
+              { type: 'text', text: '이 얼굴 사진을 분석하고 맞춤 안면근육 운동과 마사지를 추천해주세요.' }
+            ]
+          }]
+        })
+      });
+
+      clearInterval(stepTimer);
+      document.getElementById('loadingCard').style.display = 'none';
+      document.getElementById('analyzeBtn').disabled = false;
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error?.message || `API 오류 (${res.status})`);
+      }
+
+      const data = await res.json();
+      const text = data.content.map(b => b.text || '').join('');
+      const clean = text.replace(/```json\n?|```\n?/g, '').trim();
+      const result = JSON.parse(clean);
+      renderResult(result);
+
+    } catch (e) {
+      clearInterval(stepTimer);
+      document.getElementById('loadingCard').style.display = 'none';
+      document.getElementById('analyzeBtn').disabled = false;
+      const errEl = document.getElementById('errorCard');
+      errEl.style.display = 'block';
+      errEl.innerHTML = `⚠️ 오류가 발생했습니다: ${e.message}<br><br>확인사항: API 키가 올바른지, 사진이 선명한 정면 얼굴인지 확인해주세요.`;
+    }
+  }
+
+  function statusColor(s) {
+    if (s === '양호') return '#1D9E75';
+    if (s === '주의') return '#BA7517';
+    return '#888780';
+  }
+
+  function diffTag(d) {
+    if (d === '쉬움') return `<span class="tag tag-green">쉬움</span>`;
+    if (d === '어려움') return `<span class="tag tag-amber">어려움</span>`;
+    return `<span class="tag tag-gray">보통</span>`;
+  }
+
+  const DAYS = ['월','화','수','목','금','토','일'];
+
+  function renderResult(r) {
+    const metricsHTML = r.metrics.map(m => `
+      <div class="metric-item">
+        <div class="metric-name">${m.label}</div>
+        <div class="metric-status" style="color:${statusColor(m.status)}">${m.status}</div>
+        <div class="metric-bar"><div class="metric-fill" data-w="${m.score}" style="width:0%;background:${statusColor(m.status)}"></div></div>
+      </div>`).join('');
+
+    const exercisesHTML = r.exercises.map(ex => `
+      <div class="exercise-item">
+        <div class="ex-top">
+          <div class="ex-icon">${ex.icon}</div>
+          <div>
+            <div class="ex-name">${ex.title}</div>
+            <div class="ex-target">${ex.target}</div>
+          </div>
+        </div>
+        <div class="ex-desc">${ex.description}</div>
+        <div class="ex-tags">
+          <span class="tag tag-green">${ex.duration}</span>
+          <span class="tag tag-gray">${ex.frequency}</span>
+          ${diffTag(ex.difficulty)}
+        </div>
+      </div>`).join('');
+
+    const massageHTML = r.massages.map((m, i) => `
+      <div class="massage-step">
+        <div class="step-num">${i + 1}</div>
+        <div class="step-text">${m}</div>
+      </div>`).join('');
+
+    const schedHTML = (r.weekly_schedule || [true,false,true,false,true,false,false]).map((on, i) => `
+      <div class="day-pill ${on ? 'on' : 'off'}">
+        <span>${DAYS[i]}</span>
+      </div>`).join('');
+
+    document.getElementById('resultSection').innerHTML = `
+      <div class="result-card">
+        <div class="card-header">
+          <div class="card-header-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg></div>
+          <div class="card-header-title">분석 결과</div>
+        </div>
+        <div class="card-body">
+          <p class="summary-text">${r.summary}</p>
+        </div>
+      </div>
+
+      <div class="result-card">
+        <div class="card-header">
+          <div class="card-header-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625z"/><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg></div>
+          <div class="card-header-title">근육 상태 평가</div>
+        </div>
+        <div class="card-body">
+          <div class="metrics-grid">${metricsHTML}</div>
+        </div>
+      </div>
+
+      <div class="result-card">
+        <div class="card-header">
+          <div class="card-header-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z"/></svg></div>
+          <div class="card-header-title">맞춤 안면 운동</div>
+        </div>
+        <div class="card-body">
+          <div class="exercise-list">${exercisesHTML}</div>
+        </div>
+      </div>
+
+      <div class="result-card">
+        <div class="card-header">
+          <div class="card-header-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M10.05 4.575a1.575 1.575 0 10-3.15 0v3m3.15-3v-1.5a1.575 1.575 0 013.15 0v1.5m-3.15 0l.075 5.925m3.075.75V4.575m0 0a1.575 1.575 0 013.15 0V15M6.9 7.575a1.575 1.575 0 10-3.15 0v8.175a6.75 6.75 0 006.75 6.75h2.018a5.25 5.25 0 003.712-1.538l1.732-1.732a5.25 5.25 0 001.538-3.712l.003-2.024a.668.668 0 01.198-.471 1.575 1.575 0 10-2.228-2.228 3.818 3.818 0 00-1.12 2.687M6.9 7.575V12m6.27 4.318A4.49 4.49 0 0116.35 15m.002 0h-.002"/></svg></div>
+          <div class="card-header-title">마사지 루틴</div>
+        </div>
+        <div class="card-body">
+          <div class="massage-wrap">${massageHTML}</div>
+        </div>
+      </div>
+
+      <div class="result-card">
+        <div class="card-header">
+          <div class="card-header-icon"><svg viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg></div>
+          <div class="card-header-title">권장 운동 일정</div>
+        </div>
+        <div class="card-body">
+          <div class="schedule-grid">${schedHTML}</div>
+        </div>
+      </div>
+
+      <div class="result-card">
+        <div class="card-body">
+          <div class="caution-wrap">
+            <div class="caution-ico">⚠️</div>
+            <div class="caution-text">${r.caution}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reset-row">
+        <button class="btn-outline" onclick="resetApp()">다른 사진으로 다시 분석하기</button>
+      </div>
+    `;
+
+    document.getElementById('resultSection').style.display = 'block';
+    setTimeout(() => {
+      document.querySelectorAll('.metric-fill').forEach(el => {
+        el.style.width = el.dataset.w + '%';
+      });
+    }, 100);
+    document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function resetApp() {
+    imageBase64 = null;
+    document.getElementById('previewImg').style.display = 'none';
+    document.getElementById('previewImg').src = '';
+    document.getElementById('uploadPlaceholder').style.display = 'block';
+    document.getElementById('uploadZone').classList.remove('has-image');
+    document.getElementById('analyzeBtn').disabled = true;
+    document.getElementById('resetBtn').style.display = 'none';
+    document.getElementById('resultSection').style.display = 'none';
+    document.getElementById('errorCard').style.display = 'none';
+    document.getElementById('fileInput').value = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
